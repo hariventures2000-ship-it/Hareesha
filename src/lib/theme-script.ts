@@ -1,0 +1,2 @@
+/** Runs in <head> before first paint, so the page never flashes the wrong theme. */
+export const themeScript = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("hareesha-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;try{if(location.pathname==="/"&&!sessionStorage.getItem("hareesha-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("hareesha-intro","1");d.dataset.intro="play"}}catch(e){}})()`;

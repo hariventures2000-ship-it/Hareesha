@@ -1,0 +1,33 @@
+export type Stage = {
+  id: string; title: string; line: string; purpose: string; you: string; deliverables: string[]; question: string;
+};
+export const stages: Stage[] = [
+  { id: "discover", title: "Discover", line: "Understand the business before the software.",
+    purpose: "We learn how your business works today, who the product is for and what has to change. Sometimes the answer is a smaller product than you expected.",
+    you: "One or two conversations with the people who know the problem best, plus any documents or systems you already use.",
+    deliverables: ["Problem statement", "User and stakeholder notes", "List of open questions and risks"], question: "What problem is worth solving?" },
+  { id: "define", title: "Define", line: "Agree what will be built, and what will not.",
+    purpose: "Findings become a written scope with priorities. This is the document that keeps time and cost honest later.",
+    you: "Review the scope, challenge the priorities and approve the first release.",
+    deliverables: ["Prioritised scope", "User journeys", "Technical approach", "Timeline and proposal"], question: "What belongs in the first release?" },
+  { id: "design", title: "Design", line: "Make it visible while it is cheap to change.",
+    purpose: "Wireframes settle structure. Interface design settles behaviour and character. Clickable prototypes let real people try both before we build.",
+    you: "Regular design reviews, and introductions to a few people who would use the product.",
+    deliverables: ["Wireframes", "Interface designs", "Clickable prototype", "Component library"], question: "Does it make sense to someone new?" },
+  { id: "develop", title: "Develop", line: "Build in slices you can open and use.",
+    purpose: "Each slice runs from the interface through to the database, so progress is something you can click. The riskiest integrations come first.",
+    you: "Try each slice on a private preview link and tell us what feels wrong.",
+    deliverables: ["Working preview builds", "Source code in your repository", "Automated tests for critical paths"], question: "Does this slice work end to end?" },
+  { id: "validate", title: "Validate", line: "Try to break it before your customers do.",
+    purpose: "We test on real devices, slow connections and unusual input, and check security, accessibility and performance against agreed limits.",
+    you: "Run acceptance checks with the people who will use it every day.",
+    deliverables: ["Test results", "Accessibility and performance checks", "Resolved issue list"], question: "Is it ready for real people?" },
+  { id: "launch", title: "Launch", line: "Release calmly, with a way back.",
+    purpose: "Data is migrated, monitoring is switched on and there is a rehearsed rollback plan. Launch day should be uneventful.",
+    you: "Approve the release, brief your team and let your customers know.",
+    deliverables: ["Production release", "Monitoring and backups", "Handover guide and training"], question: "Can we release with confidence?" },
+  { id: "evolve", title: "Evolve", line: "Improve it using what you learn.",
+    purpose: "Usage shows what to fix, extend or remove. We keep the product secure and up to date while the roadmap responds to evidence.",
+    you: "Share feedback and set priorities for each round of improvement.",
+    deliverables: ["Improvement backlog", "Security and dependency updates", "Periodic product review"], question: "What should get better next?" },
+];

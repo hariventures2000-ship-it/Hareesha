@@ -65,4 +65,3 @@ The form returns a clear error, and saves nothing, if Supabase is not configured
 ## Checks
 
 With the site running: `npm run test:e2e` and `npm run test:a11y` (both use installed Google Chrome). Also `npm run lint` and `npm run typecheck`. See `docs/TESTING.md`.
-# Hareesha

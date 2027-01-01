@@ -61,4 +61,6 @@ export const nav = [
   { label: "Insights", href: "/insights" },
 ];
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+// Without NEXT_PUBLIC_SITE_URL, a Vercel build uses the project's own production address.
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000")).replace(/\/$/, "");

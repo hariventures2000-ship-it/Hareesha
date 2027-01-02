@@ -147,7 +147,7 @@ export function Story() {
   };
 
   return (
-    <section aria-labelledby="story-title" data-still className={cn("on-dark relative bg-background text-foreground", !reduced && "h-[620svh] lg:h-[720svh]")} ref={root}>
+    <section aria-labelledby="story-title" data-still className={cn("relative bg-background text-foreground", !reduced && "h-[620svh] lg:h-[720svh]")} ref={root}>
       <h2 id="story-title" className="sr-only">How an idea becomes a product</h2>
       <div className={cn("drafting overflow-hidden", reduced ? "py-28" : "sticky top-0 z-[2] h-svh bg-background")}>
         <div className={cn("wrap grid h-full grid-rows-[1fr_auto] pt-20 lg:pt-24", reduced && "min-h-[44rem]")}>
@@ -165,7 +165,7 @@ export function Story() {
             </div>
             {/* Stage */}
             <div aria-hidden className="relative order-1 grid min-h-0 place-items-center self-stretch lg:order-2">
-              <div data-object className="pointer-events-none absolute -inset-x-10 inset-y-0"><ObjectView dark stage={0} burst={burst} fallback={null} className="h-full w-full" /></div>
+              <div data-object className="pointer-events-none absolute -inset-x-10 inset-y-0"><ObjectView stage={0} burst={burst} fallback={null} className="h-full w-full" /></div>
               <div data-devices className="relative" style={{ width: wide ? "min(100%, calc((100svh - 15rem) * 1.6))" : "min(88%, calc((100svh - 27rem) * 0.6))" }}>
                 <div data-disc className="absolute top-1/2 left-1/2 aspect-square w-[122%] rounded-full bg-accent lg:w-[92%]" />
                 <div ref={stage} className="relative [perspective:2400px]" style={{ containerType: "inline-size", aspectRatio: `${dim.w} / ${dim.h}` }}>

@@ -23,7 +23,7 @@ Without Supabase, `ENQUIRY_STORAGE=local` saves enquiries to `.data/enquiries.js
 | Services | `src/content/services.ts` |
 | Projects | `src/content/projects.ts`, with screens in `src/components/mockups/index.tsx` |
 | Articles | `src/content/insights.ts` |
-| Process and technologies | `src/content/process.ts`, `src/content/technologies.ts` |
+| Process | `src/content/process.ts` |
 | Form choices, including budget ranges | `src/lib/enquiry/options.ts` |
 | Colours and type | `src/app/globals.css` |
 
@@ -43,6 +43,7 @@ src/components
   lab              booking, store and dashboard demonstrations
   forms            contact form and Project Vision Builder
   home, layout, work, ui
+  flow             live artwork: one scene per page or project in scenes.ts
 src/lib            theme, motion and SEO helpers; enquiry/ holds the backend
 supabase           database schema
 scripts            functional, accessibility and screenshot checks

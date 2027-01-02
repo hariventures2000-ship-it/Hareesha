@@ -1,19 +1,21 @@
 "use client";
-import { useRef, useState } from "react";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
-import { GlassButton, GlassButtonLink } from "@/components/glass";
+import { useRef } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { GlassButtonLink } from "@/components/glass";
+import { PauseButton } from "@/components/motion/pause-button";
 import { FieldView } from "@/components/three/object-view";
 import { ButtonLink } from "@/components/ui/button";
 import { company } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useInView, useMounted } from "@/lib/hooks";
+import { usePaused } from "@/lib/pause";
 import { FlowWindow } from "./flow-window";
 
 const lines = ["From bold", "ideas to digital", "realities."];
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
-  const [paused, setPaused] = useState(false);
+  const paused = usePaused();
   const inView = useInView(root);
   const mounted = useMounted();
 
@@ -32,8 +34,8 @@ export function Hero() {
   }, { scope: root });
 
   return (
-    <section ref={root} data-still className="on-dark relative overflow-hidden bg-background text-foreground">
-      <div data-field className="absolute inset-0"><div className="absolute inset-0 bg-[radial-gradient(50rem_34rem_at_74%_46%,rgb(23_103_93/0.42),transparent_70%)]" /><FieldView paused={paused} className="absolute inset-0" /><div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" /></div>
+    <section ref={root} data-still data-nav="/" className="relative overflow-hidden bg-background text-foreground">
+      <div data-field className="absolute inset-0"><div className="absolute inset-0 bg-[radial-gradient(50rem_34rem_at_74%_46%,color-mix(in_srgb,var(--brand)_26%,transparent),transparent_70%)]" /><FieldView paused={paused} className="absolute inset-0" /><div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" /></div>
       <div className="wrap relative grid min-h-svh content-center items-center gap-12 pt-28 pb-16 lg:grid-cols-[1fr_1.06fr] lg:gap-6 lg:pt-24">
         <div data-copyblock className="relative z-10">
           <h1 className="t-hero lg:-mr-24" aria-label={company.headline}>
@@ -48,7 +50,7 @@ export function Hero() {
         <div data-window className="relative lg:-mr-[7%]">
           {/* Mounted late so the delay can account for the intro */}
           {mounted ? <FlowWindow playing={inView && !paused} delay={wait() + 0.1} /> : <div style={{ aspectRatio: "900 / 640" }} />}
-          <GlassButton size="sm" aria-pressed={paused} onClick={() => setPaused((p) => !p)} className="absolute right-[7%] -bottom-14 h-11 motion-reduce:hidden">{paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}{paused ? "Play" : "Pause"}</GlassButton>
+          <PauseButton className="absolute right-[7%] -bottom-14" />
         </div>
       </div>
     </section>

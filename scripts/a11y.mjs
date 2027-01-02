@@ -10,8 +10,8 @@ await Promise.all(["light", "dark"].map(async (theme) => {
   const ctx = await b.newContext({ colorScheme: theme, reducedMotion: "reduce", bypassCSP: true, viewport: { width: 1366, height: 820 } });
   const p = await ctx.newPage();
   for (const path of paths) {
-    await p.goto(base + path, { waitUntil: "load" }); await p.waitForTimeout(500); await p.evaluate(axe);
-    const v = await p.evaluate(async () => (await window.axe.run({ exclude: [["[data-decorative]"], [".mock"]] }, /* decorative wordmark; product pictures exposed as labelled images */ { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((x) => `${x.id} (${x.nodes.length}) ${x.nodes.slice(0, 3).map((n) => `${n.target} ${(n.any[0] ?? n.all[0] ?? n.none[0])?.message ?? ""}`).join(" ;; ").slice(0, 420)}`));
+    await p.goto(base + path, { waitUntil: "load" }); await p.waitForTimeout(path === "/" ? 2500 : 500); /* let the demo finish fading in */ await p.evaluate(axe);
+    const v = await p.evaluate(async () => (await window.axe.run({ exclude: [[".mock"]] }, /* product pictures exposed as labelled images */ { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((x) => `${x.id} (${x.nodes.length}) ${x.nodes.slice(0, 3).map((n) => `${n.target} ${(n.any[0] ?? n.all[0] ?? n.none[0])?.message ?? ""}`).join(" ;; ").slice(0, 420)}`));
     if (v.length) { bad++; console.log(theme, path, "\n  " + v.join("\n  ")); }
   }
 }));

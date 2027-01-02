@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { Curtain } from "@/components/motion/curtain";
 import { FocusIn } from "@/components/motion/focus-in";
 import { Intro } from "@/components/motion/intro";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
@@ -34,10 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Intro />
         <SmoothScroll />
         <Navbar />
-        <div id="page">
+        <div id="page" className="overflow-x-clip">
           <main id="main" tabIndex={-1} className="outline-none">{children}</main>
           <Footer />
         </div>
+        <Curtain />
         <FocusIn />
         <JsonLd data={{
           "@context": "https://schema.org", "@type": "Organization", name: company.name, url: siteUrl, slogan: company.tagline,

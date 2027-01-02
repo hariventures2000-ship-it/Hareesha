@@ -15,7 +15,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
   const tab = (on: boolean) => cn("flex min-h-12 items-center rounded-full px-5 py-2 whitespace-nowrap transition-colors max-sm:px-3.5 max-sm:text-[0.9375rem]", on ? "bg-brand text-on-brand" : "text-soft hover:text-foreground");
   return (
     <>
-      <PageHead title={brief ? "Shape your idea into a brief." : "Tell us what you have in mind."} lead={brief ? "Ten short questions. You can go back at any time and check everything before it is sent." : "Share as much as you know. Rough ideas are welcome, and there is no obligation."} />
+      <PageHead scene="ripple" short title={brief ? "Shape your idea into a brief." : "Tell us what you have in mind."} lead={brief ? "Ten short questions. You can go back at any time and check everything before it is sent." : "Share as much as you know. Rough ideas are welcome, and there is no obligation."} />
       <div className="wrap grid gap-14 py-12 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-8">
           <nav aria-label="Ways to get in touch" className="mb-10 inline-flex flex-wrap rounded-[1.75rem] border border-border bg-surface p-1"><Link href="/contact" scroll={false} aria-current={brief ? undefined : "page"} className={tab(!brief)}>Short enquiry</Link><Link href="/contact?mode=brief" scroll={false} aria-current={brief ? "page" : undefined} className={tab(brief)}>Project Vision Builder</Link></nav>

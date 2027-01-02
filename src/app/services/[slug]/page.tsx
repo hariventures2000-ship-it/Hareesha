@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Cta } from "@/components/layout/cta";
 import { PageHead } from "@/components/layout/page-head";
+import type { SceneId } from "@/components/flow/scenes";
+import { Cascade, CascadeCard } from "@/components/motion/cascade";
+import { TextFill } from "@/components/motion/text-fill";
 import { Faqs } from "@/components/ui/accordion";
 import { ButtonLink } from "@/components/ui/button";
 import { JsonLd } from "@/components/ui/json-ld";
@@ -12,6 +15,7 @@ import { company, siteUrl } from "@/content/site";
 import { projectTypes } from "@/lib/enquiry/options";
 import { breadcrumbs, pageMeta } from "@/lib/seo";
 
+const scenes: Record<string, SceneId> = { "web-development": "mosaic", "mobile-app-development": "ripple", "custom-software": "gates", ecommerce: "cloth", "ui-ux-design": "orb", "cloud-integration": "contour", maintenance: "strands" };
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => services.map(({ slug }) => ({ slug }));
@@ -28,24 +32,24 @@ export default async function ServicePage({ params }: Props) {
   const next = services[(i + 1) % services.length];
   return (
     <>
-      <PageHead title={s.title} lead={s.line} back={{ href: "/services", label: "All services" }}>
+      <PageHead scene={scenes[s.slug]} cloth="leaf" title={s.title} lead={s.line} back={{ href: "/services", label: "All services" }}>
         <ButtonLink href={`/contact?type=${encodeURIComponent(type)}`} size="lg" className="mt-9">Discuss your project</ButtonLink>
       </PageHead>
       <section aria-label="Introduction" className="section"><div className="wrap grid gap-12 lg:grid-cols-12">
-        <p className="text-[clamp(1.35rem,2.2vw,2.1rem)] leading-[1.32] tracking-[-0.015em] lg:col-span-7">{s.intro}</p>
+        <TextFill className="font-display text-[clamp(1.5rem,2.7vw,2.6rem)] leading-[1.2] tracking-[-0.025em] lg:col-span-7">{s.intro}</TextFill>
         <div className="lg:col-span-4 lg:col-start-9"><h2 className="text-xl">Who it is for</h2><ul className="mt-4">{s.customers.map((c) => <li key={c} className="border-t border-border py-3.5">{c}</li>)}</ul></div>
       </div></section>
       <ProjectArt slug={s.work[0]} className="mx-auto aspect-[4/3] w-full sm:aspect-[2.2]" />
       <section aria-labelledby="problems" className="section"><div className="wrap">
         <h2 id="problems" className="t-section max-w-[14ch]">Problems this solves</h2>
-        <dl className="mt-12 lg:mt-16">{s.problems.map((p) => <div key={p.problem} className="grid gap-x-12 gap-y-3 border-t border-border py-8 lg:grid-cols-2"><dt className="max-w-[26ch] font-display text-[clamp(1.4rem,2.2vw,2rem)] leading-tight tracking-tight">{p.problem}</dt><dd className="max-w-[54ch] text-lg text-soft">{p.answer}</dd></div>)}</dl>
+        <Cascade className="mt-12 lg:mt-16">{s.problems.map((p, n) => <CascadeCard key={p.problem} i={n}><h3 className="max-w-[20ch] text-[clamp(1.8rem,4vw,3.8rem)] tracking-[-0.04em]">{p.problem}</h3><p className="max-w-[50ch] text-lg lg:justify-self-end lg:text-xl">{p.answer}</p></CascadeCard>)}</Cascade>
       </div></section>
-      <section aria-labelledby="cap" className="on-dark section bg-background text-foreground"><div className="wrap">
+      <section aria-labelledby="cap" className="section border-y border-border bg-surface"><div className="wrap">
         <h2 id="cap" className="t-section">Capabilities</h2>
         <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-16">{s.capabilities.map((c) => <div key={c.title}><h3 className="text-[1.7rem]">{c.title}</h3><p className="mt-2.5 max-w-[44ch] text-soft">{c.text}</p></div>)}</div>
         <div className="mt-16 grid gap-12 border-t border-border pt-12 lg:grid-cols-[1.6fr_1fr]">
           <div><h3 className="text-xl">Features we often include</h3><ul className="mt-5 grid gap-x-10 sm:grid-cols-2">{s.features.map((f) => <li key={f} className="border-b border-border py-2.5">{f}</li>)}</ul></div>
-          <div><h3 className="text-xl">Technologies</h3><ul className="mt-5 flex flex-wrap gap-2">{s.technologies.map((t) => <li key={t} className="t-tech rounded-md bg-surface px-3 py-1.5">{t}</li>)}</ul></div>
+          <div><h3 className="text-xl">Tools</h3><p className="mt-5 max-w-[40ch] text-soft">We are not limited to one set of tools. We recommend what fits your product, your team and your budget, and explain why before work begins.</p></div>
         </div>
       </div></section>
       <section aria-labelledby="flow" className="section"><div className="wrap grid gap-10 lg:grid-cols-12">

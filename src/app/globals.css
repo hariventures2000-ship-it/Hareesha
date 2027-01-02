@@ -150,6 +150,13 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(10px); } }
+
+/* Theme switch: the new theme opens as a circle; the old one waits beneath. */
+[data-switching]::view-transition-old(root), [data-switching]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+[data-switching]::view-transition-new(root) { z-index: 1; }
+
 /* ---------- Scaled product mock-ups ----------
    Inside .mock-in, Tailwind's spacing unit becomes a fraction of the mock's own
    width, so an interface drawn once scales like an image but stays live markup. */

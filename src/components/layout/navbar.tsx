@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { GlassNavbar } from "@/components/glass";
 import { ButtonLink } from "@/components/ui/button";
 import { nav } from "@/content/site";
+import { scrollToSection } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
@@ -16,7 +17,7 @@ const isActive = (path: string, href: string) => (href === "/" ? path === "/" : 
 export function Navbar() {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [dark, setDark] = useState(path === "/"); // the bar takes its colours from whatever it floats over
+  const [part, setPart] = useState("/"); // on the homepage, the part of the page being read
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path; // navigating away closes the menu
   const header = useRef<HTMLElement>(null);
@@ -25,7 +26,10 @@ export function Navbar() {
   useEffect(() => {
     const on = () => {
       setScrolled(window.scrollY > 24);
-      setDark([...document.querySelectorAll("#page .on-dark")].some((e) => { const r = e.getBoundingClientRect(); return r.top <= 48 && r.bottom >= 48; }));
+      if (path !== "/") return;
+      let at = "/";
+      document.querySelectorAll<HTMLElement>("[data-nav]").forEach((e) => { if (e.getBoundingClientRect().top <= innerHeight * 0.45) at = e.dataset.nav!; });
+      setPart(at);
     };
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -46,8 +50,21 @@ export function Navbar() {
     };
   }, [open]);
 
+  const home = path === "/";
+  const on = (href: string) => (home ? part === href : isActive(path, href));
+  const current = (href: string) => (on(href) ? (home ? "location" : "page") : undefined);
+  /** On the homepage the menu moves through the page; everywhere else it opens the full page. */
+  const jump = (e: MouseEvent, href: string) => {
+    setOpenOn(null);
+    if (!home || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const el = document.querySelector<HTMLElement>(`[data-nav="${href}"]`);
+    if (!el) return;
+    e.preventDefault();
+    requestAnimationFrame(() => requestAnimationFrame(() => scrollToSection(el))); // after the phone menu releases the page
+  };
+
   return (
-    <header ref={header} className={cn("fixed inset-x-0 top-0 z-50 px-3 pt-3 text-foreground sm:px-5 sm:pt-4", dark && "on-dark")}>
+    <header ref={header} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 text-foreground sm:px-5 sm:pt-4">
       <AnimatePresence>
         {open && (
           <motion.div id="mobile-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
@@ -56,9 +73,9 @@ export function Navbar() {
               <ul>
                 {nav.map((n, i) => (
                   <motion.li key={n.href} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="border-b border-border">
-                    <Link href={n.href} onClick={() => setOpenOn(null)} aria-current={isActive(path, n.href) ? "page" : undefined}
-                      className={cn("flex items-center justify-between py-3.5 font-display text-4xl tracking-tight", isActive(path, n.href) && "text-brand")}>
-                      {n.label}{isActive(path, n.href) && <span aria-hidden className="size-2.5 rounded-full bg-brand" />}
+                    <Link href={n.href} onClick={(e) => jump(e, n.href)} aria-current={current(n.href)}
+                      className={cn("flex items-center justify-between py-3.5 font-display text-4xl tracking-tight", on(n.href) && "text-brand")}>
+                      {n.label}{on(n.href) && <span aria-hidden className="size-2.5 rounded-full bg-brand" />}
                     </Link>
                   </motion.li>
                 ))}
@@ -68,19 +85,19 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-      <GlassNavbar solid={scrolled && !open} className="mx-auto max-w-[1480px]">
+      <GlassNavbar solid={(scrolled || !home) && !open} className="mx-auto max-w-[1480px]">
         <div className="flex h-16 items-center justify-between pr-2.5 pl-5 sm:pl-6">
           <Link href="/" aria-label="HAREESHA home" className="rounded-full"><Logo /></Link>
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center">
               {nav.map((n) => {
-                const active = isActive(path, n.href);
+                const active = on(n.href);
                 return (
                   <li key={n.href}>
-                    <Link href={n.href} aria-current={active ? "page" : undefined}
-                      className={cn("relative flex h-11 items-center px-4 text-[0.9688rem] transition-colors hover:text-foreground", active || scrolled ? "text-foreground" : "text-soft")}>
-                      {n.label}
-                      {active && <motion.span layoutId="nav-dot" aria-hidden className="absolute bottom-1 left-1/2 -ml-[2.5px] size-[5px] rounded-full bg-brand" />}
+                    <Link href={n.href} onClick={(e) => jump(e, n.href)} aria-current={current(n.href)}
+                      className={cn("relative flex h-11 items-center px-4.5 text-[0.9688rem] transition-colors", active ? "text-on-brand" : "text-foreground hover:text-brand")}>
+                      {active && <motion.span layoutId="nav-pill" aria-hidden className="absolute inset-0 rounded-full bg-brand" transition={{ type: "spring", bounce: 0.18, duration: 0.6 }} />}
+                      <span className="relative">{n.label}</span>
                     </Link>
                   </li>
                 );

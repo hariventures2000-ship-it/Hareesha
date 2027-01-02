@@ -1,7 +1,7 @@
 export type Service = {
   slug: string; title: string; short: string; line: string; intro: string;
   customers: string[]; problems: { problem: string; answer: string }[];
-  capabilities: { title: string; text: string }[]; features: string[]; technologies: string[];
+  capabilities: { title: string; text: string }[]; features: string[];
   workflow: { step: string; text: string }[]; work: string[]; faqs: { q: string; a: string }[];
 };
 
@@ -23,7 +23,6 @@ export const services: Service[] = [
       { title: "Search foundations", text: "Clean markup, metadata, structured data and sitemaps from the first release." },
     ],
     features: ["Responsive layouts", "Light and dark themes", "Multi-language content", "Forms with spam protection", "Privacy-aware analytics", "Accessible components", "Redirects from your old site", "Editor training"],
-    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP", "Vercel"],
     workflow: [
       { step: "Map the content", text: "We list every page you need and what each one must achieve." },
       { step: "Design the key pages", text: "Two or three pages set the visual language for the rest." },
@@ -54,7 +53,6 @@ export const services: Service[] = [
       { title: "Store release", text: "Listings, test tracks, review submission and staged rollout." },
     ],
     features: ["Push notifications", "Offline mode", "Camera and scanning", "Maps and location", "Biometric unlock", "Deep links", "Crash reporting", "Staged releases"],
-    technologies: ["React Native", "TypeScript", "Node.js", "REST", "PostgreSQL", "Sentry"],
     workflow: [
       { step: "Choose the core loop", text: "We pin down the one thing people will open the app to do." },
       { step: "Prototype on a phone", text: "You try the flow in your hand before it is built." },
@@ -85,7 +83,6 @@ export const services: Service[] = [
       { title: "Legacy replacement", text: "Gradual migration that keeps the business running." },
     ],
     features: ["Roles and permissions", "Audit history", "Document generation", "Import and export", "Scheduled jobs", "Notifications", "Search across records", "Automated backups"],
-    technologies: ["React", "TypeScript", "Node.js", "Python", "PostgreSQL", "Docker", "AWS"],
     workflow: [
       { step: "Follow the work", text: "We trace one real job from start to finish and note every handover." },
       { step: "Model the data", text: "Agreeing what things are called prevents most later confusion." },
@@ -116,7 +113,6 @@ export const services: Service[] = [
       { title: "Order operations", text: "Shipping labels, returns, invoices and customer updates." },
     ],
     features: ["Search and filters", "Variants and bundles", "Guest checkout", "Discount rules", "Tax-ready invoices", "Multi-currency prices", "Order tracking", "Returns handling"],
-    technologies: ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Redis", "Webhooks"],
     workflow: [
       { step: "Study the range", text: "How people choose your product decides how the store is organised." },
       { step: "Choose the platform", text: "We compare hosted and custom options against your real needs." },
@@ -147,7 +143,6 @@ export const services: Service[] = [
       { title: "Motion and interaction", text: "Movement that explains what changed and where to look." },
     ],
     features: ["User journeys", "Wireframes", "Clickable prototypes", "Light and dark themes", "Accessible colour", "Interface copy", "Developer handover", "Design review of existing products"],
-    technologies: ["Figma", "React", "Tailwind CSS", "Motion", "GSAP"],
     workflow: [
       { step: "Watch the task", text: "We look at how people do it now, including the workarounds." },
       { step: "Shape the flow", text: "Low-detail wireframes make structure easy to change." },
@@ -178,7 +173,6 @@ export const services: Service[] = [
       { title: "Delivery pipelines", text: "Automated testing and release, with preview environments." },
     ],
     features: ["Webhooks and queues", "Retry and recovery", "Access control", "Secret management", "Monitoring and alerts", "Backup and restore tests", "API documentation", "Cost reporting"],
-    technologies: ["Node.js", "Python", "REST", "GraphQL", "Docker", "AWS", "GitHub Actions"],
     workflow: [
       { step: "Draw the current system", text: "We map what exists, who owns it and where data goes." },
       { step: "Agree the contract", text: "Formats, limits and failure behaviour are written down first." },
@@ -209,7 +203,6 @@ export const services: Service[] = [
       { title: "Continuous improvement", text: "A planned share of time for new features and refinements." },
     ],
     features: ["Dependency updates", "Security patches", "Uptime monitoring", "Error tracking", "Backup checks", "Speed audits", "Accessibility fixes", "Written summaries"],
-    technologies: ["Sentry", "GitHub Actions", "Docker", "PostgreSQL", "Next.js"],
     workflow: [
       { step: "Review", text: "We read the code, check access and list risks by severity." },
       { step: "Stabilise", text: "Backups, monitoring and urgent fixes come first." },

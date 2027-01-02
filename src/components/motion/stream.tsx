@@ -34,10 +34,9 @@ export function Stream({ children }: { children: ReactNode }) {
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         [glow, line].forEach((p) => p.setAttribute("d", d));
         length = line.getTotalLength();
-        // Lime over dark sections, deep green over light ones.
         const dark = document.documentElement.dataset.theme === "dark";
         grad.setAttribute("y2", String(H));
-        grad.innerHTML = sections.map((s, i) => { const c = dark || s.classList.contains("on-dark") ? "#d8ed80" : "#17675d"; return `<stop offset="${tops[i] / H}" stop-color="${c}"/><stop offset="${(tops[i + 1] ?? H) / H}" stop-color="${c}"/>`; }).join("");
+        grad.innerHTML = sections.map((_, i) => { const c = dark ? "#d8ed80" : "#17675d"; return `<stop offset="${tops[i] / H}" stop-color="${c}"/><stop offset="${(tops[i + 1] ?? H) / H}" stop-color="${c}"/>`; }).join("");
         const n = Math.ceil(length / 24);
         samples = Array.from({ length: n + 1 }, (_, i) => { const l = (length * i) / n; return [line.getPointAtLength(l).y, l]; });
         [glow, line].forEach((p) => { p.style.strokeDasharray = `${length} ${length}`; });

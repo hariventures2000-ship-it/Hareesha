@@ -42,7 +42,8 @@ export function ObjectView({ stage = 0, burst, fallback, className, dark }: { da
 export function FieldView({ paused, className }: { paused?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, "80px");
+  const theme = useResolvedTheme();
   const still = useReducedMotion();
   const webgl = useSyncExternalStore(() => () => {}, hasWebGL, () => null);
-  return <div ref={ref} className={className} aria-hidden>{webgl && <Guard fallback={null}><LightField still={still} active={near && !paused} /></Guard>}</div>;
+  return <div ref={ref} className={className} aria-hidden>{webgl && <Guard fallback={null}><LightField still={still} active={near && !paused} dark={theme === "dark"} /></Guard>}</div>;
 }

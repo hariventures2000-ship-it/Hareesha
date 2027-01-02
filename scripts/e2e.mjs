@@ -34,18 +34,27 @@ const suite = [
     for (const [l, from] of seen) { const u = new URL(l, base); ok(!/\/(careers?|login|sign-?in|admin|jobs|dashboard)(\/|$)/i.test(u.pathname), `out of scope ${l}`); const res = await fetch(base + u.pathname + u.search); ok(res.ok, `${l} on ${from}: ${res.status}`); if (u.hash) ok((await res.text()).includes(`id="${u.hash.slice(1)}"`), `missing anchor ${l}`); }
     ok((await fetch(`${base}/careers`)).status === 404, "/careers exists"); ok((await fetch(`${base}/work/nothing`)).status === 404, "bad slug is not 404");
   }),
-  test("theme: follows system, persists choice, no flash", async (p) => {
+  test("theme: one press changes the whole homepage, persists, no flash, system option works", async (p) => {
     const theme = () => p.evaluate(() => document.documentElement.dataset.theme);
-    await p.goto(base); ok(await theme() === "dark", "system dark ignored");
-    await p.getByRole("button", { name: "Change colour theme" }).click(); await p.getByRole("button", { name: "Light", exact: true }).click(); ok(await theme() === "light", "light not applied");
+    const dark = () => p.evaluate(() => [...document.querySelectorAll("main > * > section, footer")].filter((e) => { const m = (c) => c.match(/[\d.]+/g).map(Number); let n = e; while (n && (m(getComputedStyle(n).backgroundColor)[3] ?? 1) === 0) n = n.parentElement; const [r, g, b] = m(getComputedStyle(n).backgroundColor); return r + g + b < 200; }).map((e) => e.getAttribute("aria-labelledby") ?? e.tagName));
+    await p.goto(base); ok(await theme() === "dark", "system dark ignored"); await p.waitForTimeout(2600);
+    ok(!(await p.locator("footer").getByText("System", { exact: true }).count()), "theme choice still in footer"); const pick = async (n) => { await p.getByRole("button", { name: "Change colour theme" }).click(); await p.locator("header").getByRole("button", { name: n, exact: true }).click(); }; await pick("Light"); await p.waitForFunction(() => document.documentElement.dataset.theme === "light"); ok(!(await dark()).length, `still dark: ${await dark()}`);
     await p.reload({ waitUntil: "commit" }); await p.waitForSelector("body"); ok(await theme() === "light", "not persisted before paint");
-    await p.waitForLoadState("load"); await p.getByRole("button", { name: "Change colour theme" }).click(); await p.getByRole("button", { name: "System" }).click(); ok(await theme() === "dark", "system not restored");
+    await p.waitForLoadState("load"); await p.waitForTimeout(1200); await pick("System"); await p.waitForFunction(() => document.documentElement.dataset.theme === "dark");
     await p.emulateMedia({ colorScheme: "light" }); await p.waitForFunction(() => document.documentElement.dataset.theme === "light");
   }, { colorScheme: "dark" }),
+  test("homepage menu: follows the scroll and moves within the page; other pages navigate", async (p) => {
+    await p.goto(base); await p.waitForTimeout(2600); const nav = p.getByRole("navigation", { name: "Main" }); const now = () => nav.locator("[aria-current]").innerText();
+    ok(await now() === "Home", `start ${await now()}`);
+    for (const [name, sel] of [["Services", "services"], ["Work", "work"], ["Process", "proc"], ["Insights", "insights"], ["About", "phil"]]) {
+      await nav.getByRole("link", { name }).click(); await p.waitForFunction(([n, s]) => { const r = document.querySelector(`section[aria-labelledby=${s}]`).getBoundingClientRect(); return document.querySelector('nav[aria-label=Main] [aria-current]')?.textContent === n && r.top < innerHeight * 0.3 && r.bottom > 0; }, [name, sel]); ok(new URL(p.url()).pathname === "/", `${name} left the homepage`); await p.waitForTimeout(250);
+    }
+    await p.goto(`${base}/about`); await nav.getByRole("link", { name: "Work" }).click(); await p.waitForURL("**/work"); ok(await now() === "Work", "page not marked");
+  }),
   test("mobile menu: opens, traps page, Escape, navigates", async (p) => {
     await p.goto(base); const b = p.getByRole("button", { name: "Open menu" }); await b.click();
     ok(await p.evaluate(() => document.getElementById("page").inert), "page not inert"); await p.keyboard.press("Escape"); await p.waitForSelector("#mobile-menu", { state: "detached" });
-    await b.click(); await p.locator("#mobile-menu").getByRole("link", { name: "Work" }).click(); await p.waitForURL("**/work"); await p.waitForSelector("#mobile-menu", { state: "detached" }); ok(!(await p.evaluate(() => document.getElementById("page").inert)), "page stayed inert");
+    await b.click(); await p.locator("#mobile-menu").getByRole("link", { name: "Work" }).click(); await p.waitForSelector("#mobile-menu", { state: "detached" }); await p.waitForFunction(() => Math.abs(document.querySelector("section[aria-labelledby=work]").getBoundingClientRect().top) < 200); ok(!(await p.evaluate(() => document.getElementById("page").inert)), "page stayed inert");
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
   test("story: scene buttons move the timeline; survives leaving and returning", async (p) => {
     await p.goto(base); const g = p.getByRole("group", { name: "Scenes" });
@@ -66,29 +75,42 @@ const suite = [
     }
   }),
   test("hero motion can be paused", async (p) => {
-    await p.goto(base); await p.waitForTimeout(3500); await p.getByRole("button", { name: "Pause" }).click(); await p.getByRole("button", { name: "Play", exact: true }).waitFor(); const at = () => p.locator("[data-node=idea]").evaluate((e) => e.style.getPropertyValue("--on") + [...document.querySelectorAll("[data-lit]")].map((x) => x.style.strokeDashoffset)); await p.waitForTimeout(200); const a = await at(); await p.waitForTimeout(700); ok(a === await at(), "still moving");
+    await p.goto(base); await p.waitForTimeout(3500); await p.getByRole("button", { name: "Pause", exact: true }).click(); await p.getByRole("button", { name: "Play", exact: true }).waitFor(); const at = () => p.locator("[data-node=idea]").evaluate((e) => e.style.getPropertyValue("--on") + [...document.querySelectorAll("[data-lit]")].map((x) => x.style.strokeDashoffset)); await p.waitForTimeout(200); const a = await at(); await p.waitForTimeout(700); ok(a === await at(), "still moving");
   }),
   test("reduced motion: story works without pinning", async (p) => {
     await p.goto(base); const sec = p.locator('[aria-labelledby="story-title"]'); await sec.scrollIntoViewIfNeeded(); await p.waitForFunction(() => document.querySelector('[data-copy="1"]').style.transform); // set by GSAP once hydrated
     ok((await sec.boundingBox()).height < 1400, "still a long scroll"); await sec.getByRole("button", { name: /^Product/ }).click(); await p.waitForFunction(() => getComputedStyle(document.querySelector('[data-copy="4"]')).opacity === "1"); // GSAP paints on the next frame
   }, { reducedMotion: "reduce" }),
   test("lab: booking end to end with validation", async (p) => {
-    await p.goto(base); const lab = p.locator("#lab"); await lab.scrollIntoViewIfNeeded(); const go = () => lab.getByRole("button", { name: "Continue" }).click();
+    await p.goto(base); const lab = p.locator("#lab"); await lab.getByRole("tab", { name: "Booking" }).click(); const go = () => lab.getByRole("button", { name: "Continue" }).click();
     await go(); await lab.getByText("Choose a service first").waitFor(); await lab.getByText("Brake check").first().click(); await go();
     await lab.getByRole("group", { name: "Date" }).locator("button:enabled").first().click(); await lab.getByRole("group", { name: "Time" }).locator("button:enabled").first().click(); await go();
     await go(); await lab.getByText("Enter a name").waitFor(); await lab.getByRole("button", { name: "Use sample details" }).click(); await go(); await lab.getByRole("button", { name: "Confirm booking" }).click(); await lab.getByText(/^Booked for/).waitFor();
   }),
   test("lab: store cart arithmetic and simulated checkout", async (p) => {
-    await p.goto(base); const lab = p.locator("#lab"); await lab.getByRole("tab", { name: "Online store" }).click(); await lab.getByRole("button", { name: /Turmeric bath towel/ }).click();
-    const d = p.getByRole("dialog"); await d.getByRole("button", { name: "Increase" }).click(); await d.getByRole("button", { name: "Add to cart" }).click(); const cart = lab.getByLabel("Shopping cart"); await cart.getByText("₹1,380").waitFor(); // 2 × 650 + 80
+    await p.goto(base); const lab = p.locator("#lab"); await lab.getByRole("tab", { name: "Online store" }).click(); await lab.getByRole("button", { name: "Turmeric bath towel" }).click(); await lab.getByRole("heading", { name: "Turmeric bath towel" }).waitFor();
+    await lab.getByRole("button", { name: "Increase" }).first().click(); await lab.getByRole("button", { name: "Add to cart" }).click(); const cart = lab.getByLabel("Shopping cart"); await cart.getByText("₹1,380").waitFor(); // 2 × 650 + 80
     for (let i = 0; i < 3; i++) await cart.getByRole("button", { name: "Increase" }).click(); await cart.getByText("Free", { exact: true }).waitFor(); // 3,250 ships free
-    await cart.getByRole("button", { name: "Simulate checkout" }).click(); await cart.getByText("Order complete").waitFor();
+    await cart.getByRole("button", { name: "Simulate checkout" }).click(); await cart.getByText("Order complete").waitFor(); await lab.getByRole("button", { name: "See the threads" }).click(); await p.getByRole("dialog").waitFor(); await p.keyboard.press("Escape"); await p.getByRole("dialog").waitFor({ state: "hidden" });
   }),
-  test("lab: dashboard search, status change, CSV; arrow keys on tabs", async (p) => {
-    await p.goto(base); const lab = p.locator("#lab"); await lab.getByRole("tab", { name: "Booking" }).focus(); await p.keyboard.press("End"); const nav = lab.getByRole("navigation", { name: "Demo dashboard" });
-    await lab.getByRole("button", { name: /^Fri/ }).hover(); await lab.getByRole("tooltip").waitFor(); await nav.getByRole("button", { name: "Jobs" }).click(); await lab.getByLabel("Search jobs").fill("nexon"); ok(await lab.locator("tbody tr").count() === 1, "search"); await lab.getByLabel("Status of J-207").selectOption("Ready");
-    await nav.getByRole("button", { name: "Overview" }).click(); ok((await lab.locator("dl").first().innerText()).replace(/\s+/g, " ").includes("2 Ready") || /Ready/.test(await lab.locator("dl").first().innerText()), "count"); await nav.getByRole("button", { name: "Reports" }).click();
+  test("lab: dashboard periods, chart by keyboard and mouse, job board, CSV, tab keys", async (p) => {
+    await p.goto(base); const lab = p.locator("#lab"); await lab.getByRole("tab", { name: "Online store" }).click(); await p.keyboard.press("Home"); const nav = lab.getByRole("navigation", { name: "Demo dashboard" }); const sales = lab.getByRole("region", { name: "Sales", exact: true });
+    const a = await sales.locator(".sr-only").first().textContent(); await lab.getByRole("button", { name: "7 days" }).click(); ok(a !== await sales.locator(".sr-only").first().textContent(), "period did nothing");
+    const chart = lab.getByRole("slider", { name: "Day" }); await chart.focus(); await p.keyboard.press("ArrowLeft"); ok(await chart.getAttribute("aria-valuenow") === "6", "arrow key"); await chart.hover(); await lab.getByRole("tooltip").waitFor();
+    await nav.getByRole("button", { name: "Jobs" }).click(); await lab.getByLabel("Search jobs").fill("nexon"); ok(await lab.locator("select").count() === 1, "search"); await lab.getByLabel("Status of J-207").selectOption("Ready"); await lab.getByRole("region", { name: "Ready" }).getByText("Tata Nexon").waitFor(); await nav.getByRole("button", { name: "Reports" }).click();
     const [dl] = await Promise.all([p.waitForEvent("download"), lab.getByRole("button", { name: "Download CSV" }).click()]); ok(dl.suggestedFilename() === "sample-report.csv", "csv");
+  }),
+  test("process: steps by itself, then answers the pointer at once; article rows show no floating square", async (p) => {
+    await p.goto(base); await p.waitForTimeout(2500); await p.evaluate(() => scrollTo(0, document.querySelector("#proc").getBoundingClientRect().top + scrollY - 110)); const now = () => p.locator("[data-door] [aria-expanded=true]").innerText(); await p.waitForFunction(() => !document.querySelector("[aria-controls=door-discover][aria-expanded=true]"));
+    await p.waitForTimeout(1200); await p.locator("[data-door]").nth(5).hover(); const ms = await p.evaluate(() => new Promise((r) => { const t = performance.now(), d = document.querySelectorAll("[data-door]")[5]; const f = () => (d.offsetWidth > 350 ? r(performance.now() - t) : performance.now() - t > 3000 ? r(9999) : requestAnimationFrame(f)); f(); })); ok(ms < 900, `opened in ${ms} ms`) /* allowance for twenty tests sharing the machine */; ok(/Launch/.test(await now()), await now()); await p.waitForTimeout(3000); ok(/Launch/.test(await now()), "moved on while in use");
+    await p.evaluate(() => scrollTo(0, document.querySelector("#insights").getBoundingClientRect().top + scrollY - 110)); await p.waitForTimeout(1500); await p.locator("section[aria-labelledby=insights] li").first().hover(); await p.waitForTimeout(500); ok(!(await p.locator("section[aria-labelledby=insights] canvas").count()), "square is back");
+  }),
+  test("artwork: every scene compiles and paints; pause stops it", async (p) => {
+    for (const r of ["/about", "/services", "/work", "/process", "/insights", "/contact", "/work/torque", "/work/loomfolk", "/work/nadi", "/work/saltline", "/work/pocket-ledger"]) { await p.goto(base + r, { waitUntil: "domcontentloaded" }); await p.locator("[data-head-root] canvas.opacity-100").waitFor({ state: "attached" }); }
+    await p.goto(`${base}/services`); await p.waitForTimeout(1500); await p.getByRole("button", { name: "Pause", exact: true }).click(); await p.getByRole("button", { name: "Play", exact: true }).waitFor(); const clip = { x: 800, y: 120, width: 400, height: 300 }; await p.waitForTimeout(700); const a = await p.screenshot({ clip }); await p.waitForTimeout(600); ok(a.equals(await p.screenshot({ clip })), "still moving");
+  }),
+  test("project reel: dots bring a project forward and it opens", async (p) => {
+    await p.goto(base); await p.waitForTimeout(2500); await p.evaluate(() => document.querySelector("[data-pin]").scrollIntoView()); const dots = p.getByRole("group", { name: "Projects" }); await dots.getByRole("button", { name: "Show Nadi" }).click(); await p.waitForFunction(() => document.querySelector('[aria-label="Show Nadi"]').getAttribute("aria-current") === "true"); await p.waitForTimeout(900); await p.mouse.click(683, 420); await p.waitForURL("**/work/nadi");
   }),
   test("work and insights filters", async (p) => {
     await p.goto(`${base}/work`); await p.getByRole("button", { name: "Mobile", exact: true }).click(); await p.waitForFunction(() => document.querySelectorAll("main article").length === 1);

@@ -1,5 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useRef } from "react";
+import { ArrowRight } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { company } from "@/content/site";
 
@@ -28,13 +30,13 @@ export function Philosophy() {
     });
   }, { scope: root });
   return (
-    <section ref={root} data-still aria-labelledby="phil" className="relative h-[290svh] motion-reduce:h-auto">
+    <section ref={root} data-still data-nav="/about" data-land="0.95" aria-labelledby="phil" className="relative h-[290svh] motion-reduce:h-auto">
       <div className="sticky top-0 z-[2] grid h-svh place-items-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:py-28">
         <div data-stage className="relative grid place-items-center">
           {[0, 1].map((i) => <span key={i} data-bar aria-hidden className="absolute top-1/2 left-1/2 bg-foreground motion-reduce:hidden" />)}
           <div data-plate className="flex h-[66svh] min-h-[27rem] w-[min(74rem,calc(100vw-5rem))] flex-col justify-between rounded-[28px] bg-accent p-[clamp(1.5rem,4vw,4rem)] text-on-accent">
             <h2 id="phil" className="text-[clamp(2.1rem,6.3vw,6.4rem)] leading-[0.96] tracking-[-0.045em]"><span data-t className="block">Ideas into Experiences.</span><span data-t className="block">Technology into Impact.</span></h2>
-            <p data-t className="max-w-[56ch] text-[clamp(1rem,1.35vw,1.3rem)] leading-[1.45]">{company.name} is a product engineering and creative technology studio. We work with startups, growing companies and established organisations, in India and internationally, to design software and then build it properly.</p>
+            <div data-t className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5"><p className="max-w-[56ch] text-[clamp(1rem,1.35vw,1.3rem)] leading-[1.45]">{company.name} is a product engineering and creative technology studio. We work with startups, growing companies and established organisations, in India and internationally, to design software and then build it properly.</p><Link href="/about" className="link inline-flex items-center gap-2 text-lg font-medium">About the studio <ArrowRight size={18} aria-hidden /></Link></div>
           </div>
         </div>
       </div>

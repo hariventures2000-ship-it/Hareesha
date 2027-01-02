@@ -1,8 +1,10 @@
 "use client";
+import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Check, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn, inr } from "@/lib/utils";
+import { Car } from "./car";
 
 const services = [
   { id: "oil", name: "Oil service", mins: 45, price: 1800, note: "Oil and filter change with a fluid check" },
@@ -32,25 +34,37 @@ export function BookingDemo() {
   const reset = () => { setStep(0); setService(undefined); setDate(undefined); setTime(undefined); setInfo({ name: "", phone: "", note: "" }); setTried(false); };
 
   if (step === 4) return (
-    <div role="status" className="grid min-h-[27rem] place-items-center p-8 text-center">
-      <div>
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent text-on-accent"><Check size={28} aria-hidden /></span>
-        <h4 className="mt-6 text-3xl">Booked for {day && fmt(day)}</h4>
-        <p className="mx-auto mt-3 max-w-[42ch] text-soft">{svc?.name} at {time} for {info.name}. This is a demonstration, so nothing was sent or stored.</p>
-        <Button variant="outline" className="mt-7" onClick={reset}>Book another</Button>
-      </div>
+    <div role="status" className="grid min-h-[44rem] content-center justify-items-center gap-8 overflow-hidden p-6 text-center">
+      <Car service="full" leaving />
+      <motion.div initial={{ opacity: 0, y: -70, rotateX: -70 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.5 }} className="w-full max-w-xl origin-top rounded-3xl bg-accent p-7 text-on-accent [mask-image:radial-gradient(circle_12px_at_0_62%,transparent_98%,black),radial-gradient(circle_12px_at_100%_62%,transparent_98%,black)] [mask-composite:intersect] sm:p-9">
+        <span className="mx-auto grid size-12 place-items-center rounded-full bg-on-accent text-accent"><Check size={24} aria-hidden /></span>
+        <h4 className="mt-4 text-3xl">Booked for {day && fmt(day)}</h4>
+        <p className="mt-6 border-t border-dashed border-on-accent/50 pt-5">{svc?.name} at {time} for {info.name}. This is a demonstration, so nothing was sent or stored.</p>
+      </motion.div>
+      <Button variant="outline" onClick={reset}>Book another</Button>
     </div>
   );
 
   return (
-    <div className="grid lg:grid-cols-[1fr_19rem]">
-      <div className="flex min-h-[27rem] flex-col p-5 sm:p-8">
-        <ol className="mb-7 flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem]">
-          {steps.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined} className={cn(i === step ? "font-medium" : "text-soft")}>{i < step && <Check size={14} aria-hidden className="mr-1 inline text-brand" />}{s}</li>)}
+    <div className="grid lg:min-h-[44rem] lg:grid-cols-[1.08fr_1fr]">
+      <aside aria-label="Booking summary" className="on-dark relative flex flex-col justify-between overflow-hidden bg-background p-5 text-foreground sm:p-8">
+        <div className="flex items-start justify-between gap-4"><h4 className="text-xl">Your booking</h4><p className="text-right text-soft">{day ? fmt(day) : "No date yet"}{time && `, ${time}`}</p></div>
+        <div className="my-6 lg:-mx-2"><Car service={service} /></div>
+        <div className="flex items-end justify-between gap-4">
+          <AnimatePresence mode="wait" initial={false}><motion.div key={service ?? "none"} initial={{ opacity: 0, y: 16, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
+            <p className="font-display text-[clamp(1.5rem,2.6vw,2.4rem)] leading-none tracking-tight">{svc ? svc.name : "No service chosen yet"}</p><p className="mt-2 text-soft">{svc ? `About ${svc.mins} minutes` : "Choose one and the car will show you"}</p>
+          </motion.div></AnimatePresence>
+          <p className="text-right font-display text-3xl whitespace-nowrap text-accent">{inr(svc?.price ?? 0)}</p>
+        </div>
+      </aside>
+      <div className="flex min-h-[30rem] flex-col p-5 sm:p-8">
+        <ol className="mb-8 grid grid-cols-4 gap-2 text-[0.9375rem]">
+          {steps.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined} className={cn(i === step ? "font-medium" : "text-soft")}><span aria-hidden className="mb-2 block h-1 overflow-hidden rounded-full bg-border"><span className={cn("block h-full origin-left rounded-full bg-brand transition-transform duration-700 ease-out-expo", i > step && "scale-x-0")} /></span>{s}</li>)}
         </ol>
+        <motion.div key={step} initial={{ opacity: 0, x: 44, filter: "blur(8px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
         {step === 0 && (
           <fieldset><legend className="mb-4 font-display text-2xl tracking-tight">What does the car need?</legend>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid gap-2.5">
               {services.map((s) => (
                 <label key={s.id} className="cursor-pointer rounded-2xl border border-border p-4 transition-colors hover:border-control has-checked:border-brand has-checked:bg-brand/8 has-focus-visible:outline-2 has-focus-visible:outline-brand">
                   <input type="radio" name="svc" className="sr-only" checked={service === s.id} onChange={() => setService(s.id)} />
@@ -62,14 +76,14 @@ export function BookingDemo() {
         )}
         {step === 1 && (
           <div><h4 className="mb-4 text-2xl">When suits you?</h4>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6" role="group" aria-label="Date">
+            <div className="grid grid-cols-4 gap-2 " role="group" aria-label="Date">
               {days.map((d, i) => { const closed = d.getDay() === 0; return (
                 <button key={i} type="button" disabled={closed} aria-pressed={date === i} aria-label={fmt(d) + (closed ? ", closed" : "")} onClick={() => { setDate(i); setTime(undefined); }}
                   className={cn("rounded-xl border py-2.5 text-center leading-tight transition-colors", date === i ? "border-brand bg-brand text-on-brand" : "border-border hover:border-control", closed && "border-dashed text-soft line-through")}>
                   <span className="block text-[0.8125rem]">{d.toLocaleDateString("en-IN", { weekday: "short" })}</span><span className="font-display text-xl">{d.getDate()}</span>
                 </button>); })}
             </div>
-            {date !== undefined && <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6" role="group" aria-label="Time">
+            {date !== undefined && <div className="mt-5 grid grid-cols-3 gap-2" role="group" aria-label="Time">
               {slots.map((t, i) => <button key={t} type="button" disabled={taken(date, i)} aria-pressed={time === t} onClick={() => setTime(t)} className={cn("h-11 rounded-full border text-[0.9375rem] tabular-nums transition-colors", time === t ? "border-brand bg-brand text-on-brand" : "border-border hover:border-control", taken(date, i) && "border-dashed text-soft line-through")}>{t}</button>)}
             </div>}
           </div>
@@ -94,6 +108,7 @@ export function BookingDemo() {
             </dl>
           </div>
         )}
+        </motion.div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-7">
           {step > 0 ? <button type="button" onClick={() => setStep(step - 1)} className="inline-flex h-11 items-center gap-1 pr-3 text-soft hover:text-foreground"><ChevronLeft size={18} aria-hidden />Back</button> : <span />}
           <div className="flex items-center gap-4">
@@ -102,14 +117,6 @@ export function BookingDemo() {
           </div>
         </div>
       </div>
-      <aside aria-label="Booking summary" className="border-t border-border bg-background p-5 sm:p-8 lg:border-t-0 lg:border-l">
-        <h4 className="text-lg">Your booking</h4>
-        <p className="mt-4">{svc ? svc.name : <span className="text-soft">No service chosen yet</span>}</p>
-        {svc && <p className="text-soft">About {svc.mins} minutes</p>}
-        {day && <p className="mt-3">{fmt(day)}{time && `, ${time}`}</p>}
-        <p className="mt-6 border-t border-border pt-4 font-display text-3xl">{inr(svc?.price ?? 0)}</p>
-        <p className="text-[0.9375rem] text-soft">Sample price, paid at the workshop</p>
-      </aside>
     </div>
   );
 }

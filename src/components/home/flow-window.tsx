@@ -62,13 +62,13 @@ export function FlowWindow({ playing, delay }: { playing: boolean; delay: number
   useGSAP(() => { if (playing) loop.current?.play(); else loop.current?.pause(); }, { dependencies: [playing] });
 
   return (
-    <div ref={root} role="img" aria-label="An idea moving through design and build until the product goes live" className="w-full [perspective:1700px]">
+    <div ref={root} role="img" aria-label="An idea moving through design and build until the product goes live" className="on-dark w-full text-foreground [perspective:1700px]">
       <div aria-hidden data-lean className="[transform-style:preserve-3d]">
         <div data-pane className="[transform:rotateY(-13deg)_rotateX(5deg)] [transform-style:preserve-3d]">
           <div className="relative w-full [container-type:inline-size]" style={{ aspectRatio: `${W} / ${H}` }}>
             <div className="absolute inset-0 [transform-style:preserve-3d]" style={{ "--spacing": `calc(100cqw / ${W / 4})` } as CSSProperties}>
               {/* Pane */}
-              <div className="absolute inset-0 overflow-hidden rounded-u20 border border-white/12 bg-[linear-gradient(150deg,rgb(255_255_255/0.09),rgb(22_36_31/0.55)_38%,rgb(13_23_21/0.72))] shadow-[0_60px_120px_-40px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.16)] backdrop-blur-[18px]">
+              <div className="absolute inset-0 overflow-hidden rounded-u20 border border-white/12 bg-[linear-gradient(150deg,rgb(48_74_65/0.9),rgb(22_36_31/0.9)_38%,rgb(13_23_21/0.94))] shadow-[0_60px_120px_-40px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.16)] backdrop-blur-[18px]">
                 <div className="flex h-16 items-center justify-between border-b border-white/8 px-7 text-u16"><span className="font-display">Sample project: booking app</span><span className="flex items-center gap-2.5 font-mono text-u14 text-white/60"><span className="size-2 rounded-full bg-accent" />in progress</span></div>
                 <div className="absolute inset-x-0 bottom-0 h-[24%] border-t border-white/8 px-7 py-3.5 text-u14">
                   {log.map(([t, a, b], i) => <p key={a} data-log={i} className="flex gap-5 py-[calc(var(--spacing)*0.9)]"><span className="w-16 shrink-0 font-mono text-white/50">{t}</span><span className="w-32 shrink-0">{a}</span><span className="truncate text-white/60">{b}</span></p>)}

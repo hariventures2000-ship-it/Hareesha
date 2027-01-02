@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleRow } from "@/components/insights-list";
 import { Cta } from "@/components/layout/cta";
 import { PageHead } from "@/components/layout/page-head";
+import { ReadingBar } from "@/components/motion/reading-bar";
 import { JsonLd } from "@/components/ui/json-ld";
 import { articles, getArticle, readingMinutes } from "@/content/insights";
 import { company, siteUrl } from "@/content/site";
@@ -22,7 +23,8 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <>
       <article>
-        <PageHead title={a.title} lead={a.summary} back={{ href: "/insights", label: "All insights" }}>
+        <ReadingBar />
+        <PageHead scene={(["contour", "ripple", "strands", "mosaic", "gates", "orb"] as const)[articles.indexOf(a) % 6]} title={a.title} lead={a.summary} back={{ href: "/insights", label: "All insights" }}>
           <p className="mt-9 flex flex-wrap gap-x-7 gap-y-1 text-soft"><span>{a.topic}</span><span>By {a.author.name}</span><time dateTime={a.published}>{new Date(`${a.published}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time><span>{readingMinutes(a)} min read</span></p>
         </PageHead>
         <div className="wrap grid gap-12 py-16 lg:grid-cols-12 lg:py-24">
